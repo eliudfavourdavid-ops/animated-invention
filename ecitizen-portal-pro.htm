@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eCitizen Service Portal — Receipt & Admin Edition</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --card-alt: #1f2937;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --green: #16a34a;
+      --red: #dc2626;
+      --border: #263147;
+      --blue: #2563eb;
+      --yellow: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 1.5rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 3px solid transparent;
+      border-image: linear-gradient(to right, #000000 33%, #dc2626 33%, #dc2626 66%, #16a34a 66%) 1;
+    }
+
+    h1 { font-size: 1.4rem; }
+    .subtitle { font-size: 0.82rem; color: var(--muted); }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .role-toggle {
+      display: flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem;
+    }
+
+    .role-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .role-btn.active {
+      background: var(--green);
+      color: #fff;
+    }
+
+    /* Main Grid */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .portal-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Service Cards */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .service-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .agency-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+
+    .service-title { font-size: 0.95rem; font-weight: 700; margin-top: 0.2rem; }
+    .service-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .service-fee { font-size: 1rem; font-weight: 700; color: #fff; }
+
+    button.primary {
+      padding: 0.55rem 0.85rem;
+      border-radius: 6px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      color: #fff;
+      background: var(--green);
+    }
+    button.primary:hover { opacity: 0.9; }
+
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    button.ghost:hover { color: var(--text); border-color: var(--muted); }
+
+    button.approve-btn {
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid var(--blue);
+      color: #60a5fa;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Form */
+    .form-group { margin-bottom: 0.85rem; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
+
+    input, select {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .paybill-box {
+      background: var(--bg);
+      border: 1px dashed var(--green);
+      border-radius: 6px;
+      padding: 0.85rem;
+      margin: 1rem 0;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    /* Table */
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+
+    th, td {
+      padding: 0.75rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .paid { background: rgba(22, 163, 74, 0.15); color: var(--green); }
+    .proc { background: rgba(245, 158, 11, 0.15); color: var(--yellow); }
+
+    .actions-cell { display: flex; gap: 0.4rem; }
+
+    /* Receipt Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .receipt-paper {
+      background: #ffffff;
+      color: #111827;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 8px;
+      padding: 1.75rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .receipt-header {
+      text-align: center;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .receipt-header h3 { font-size: 1.05rem; letter-spacing: 0.5px; }
+    .receipt-header p { font-size: 0.75rem; color: #4b5563; margin-top: 0.2rem; }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed #d1d5db;
+      font-size: 0.85rem;
+    }
+
+    .receipt-total {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 0.75rem;
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptModal, #receiptModal * { visibility: visible; }
+      #receiptModal {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        display: flex !important;
+        align-items: flex-start;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>eCITIZEN DIGITAL SERVICE PORTAL</h1>
+        <div class="subtitle">Official Receipts & Officer Approval Console • Paybill 222222</div>
+      </div>
+      <div class="header-controls">
+        <div class="role-toggle">
+          <button class="role-btn active" id="citizenModeBtn">Citizen View</button>
+          <button class="role-btn" id="adminModeBtn">Officer / Admin View</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="portal-grid">
+      <!-- Left Column -->
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Government & County Services</h2>
+            <span style="font-size:0.78rem;color:var(--muted);">Click Apply to prefill form</span>
+          </div>
+          <div class="services-grid" id="servicesGrid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Applications & Official Receipts</h2>
+            <button class="ghost" id="clearAppsBtn">Clear History</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Service</th>
+                  <th>Applicant</th>
+                  <th>Fee</th>
+                  <th>M-Pesa Ref</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="appsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Application Checkout -->
+      <aside class="panel" style="position:sticky;top:1rem;">
+        <div class="panel-header">
+          <h2>New Application</h2>
+        </div>
+
+        <form id="appForm">
+          <div class="form-group">
+            <label for="serviceSelect">Government Service</label>
+            <select id="serviceSelect"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="fullName">Applicant Full Name</label>
+            <input type="text" id="fullName" placeholder="e.g., Odhiambo Kevin Otieno" required />
+          </div>
+
+          <div class="form-group">
+            <label for="idNumber">National ID / Passport No.</label>
+            <input type="text" id="idNumber" placeholder="e.g., 35109482" required />
+          </div>
+
+          <div class="paybill-box">
+            <strong style="color:var(--green);">M-PESA PAYBILL DETAILS</strong><br>
+            Paybill No: <strong>222222</strong><br>
+            Account No: <strong id="invoicePreview">ECZ-000000</strong><br>
+            Amount Due: <strong id="feePreview">KES 0</strong>
+          </div>
+
+          <div class="form-group">
